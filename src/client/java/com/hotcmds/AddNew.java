@@ -9,18 +9,13 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
-
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
-
-import java.util.List;
 @Environment(EnvType.CLIENT)
 public class AddNew extends Screen {
     private final Screen parent;
@@ -29,7 +24,7 @@ public class AddNew extends Screen {
     private Button saveButton;
     private Button quitButton;
     private boolean waitforkey = false;
-    private int keybinding = GLFW.GLFW_KEY_A;
+    private int keybinding = InputConstants.KEY_A;
 
 
     public AddNew(Screen parent) {
@@ -68,20 +63,21 @@ public class AddNew extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
 
 
         context.text(this.font, "/", commandField.getX() - 10, commandField.getY() + 6, 0xFFFFFFFF, true);
-        context.text(font, "key: " + GLFW.glfwGetKeyName(keybinding, 0), setKeyButton.getX() + 120, setKeyButton.getY() + 7, 0xFFFFFFFF, true);
+        context.text(font, "key: " + InputConstants.Type.KEYBOARD.getOrCreate(keybinding).getDisplayName().getString(), setKeyButton.getX() + 120, setKeyButton.getY() + 7, 0xFFFFFFFF, true);
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
 
         if (waitforkey) {
-            keybinding = event.key();
-            setKeyButton.setMessage(Component.literal(GLFW.glfwGetKeyName(event.key(), 0)));
+            InputConstants.Key key = InputConstants.getKey(event);
+            keybinding = key.getValue();
+            setKeyButton.setMessage(key.getDisplayName());
             waitforkey = false;
             return true;
         }

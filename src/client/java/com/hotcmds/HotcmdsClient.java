@@ -36,7 +36,6 @@ import net.minecraft.client.gui.screens.options.controls.KeyBindsList;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.contents.KeybindContents;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -83,7 +82,7 @@ public class HotcmdsClient implements ClientModInitializer {
 		category = new KeyMapping.Category(id);
 
 
-		MENU = new KeyMapping("Open menu", GLFW.GLFW_KEY_K, category);
+		MENU = new KeyMapping("Open menu", InputConstants.KEY_K, category);
 
 		MENU = KeyMappingHelper.registerKeyMapping(MENU);
 
@@ -106,7 +105,7 @@ public class HotcmdsClient implements ClientModInitializer {
 				boolean isPressed = false;
 
 				try {
-					isPressed = InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), keyCode.key);
+					isPressed = InputConstants.isKeyDown(keyCode.key);
 				} catch (Exception e) {
 					return;
 				}
