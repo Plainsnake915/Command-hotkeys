@@ -1,5 +1,6 @@
 package com.hotcmds;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -11,14 +12,8 @@ import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 
-import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import org.lwjgl.glfw.GLFW;
-
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Supplier;
 
 @Environment(EnvType.CLIENT)
 public class ListMenu extends net.minecraft.client.gui.screens.Screen {
@@ -51,20 +46,6 @@ public class ListMenu extends net.minecraft.client.gui.screens.Screen {
             Minecraft.getInstance().setScreenAndShow(parent);
         }).bounds(this.width/2-100,this.height/2+100,100, 20).build();
         addRenderableWidget(quitButton);
-
-
-
-    }
-
-
-
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta){
-        super.extractRenderState(context, mouseX, mouseY, delta);
-
-
-        entryList.extractRenderState(context,mouseX,mouseY,delta);
-
 
 
 
@@ -109,7 +90,7 @@ public class ListMenu extends net.minecraft.client.gui.screens.Screen {
 
 
             @Override
-            protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+            protected void extractContents(GuiGraphicsExtractor graphics) {
 
                 boolean enabled = entry.inMenu;
 
@@ -162,20 +143,17 @@ public class ListMenu extends net.minecraft.client.gui.screens.Screen {
             }
 
             @Override
-            public void extractContent(GuiGraphicsExtractor context, int i, int j, boolean bl, float f){
-                // Get x/width/height from the parent list
-                int index = entryList.children().indexOf(this);
-                int x = entryList.getRowLeft();
-                int y = entryList.getRowTop(index);
-                int entryWidth = entryList.getRowWidth();
-                int entryHeight = entryList.getRowBottom(index)-y;
-                // or entryList.getRowHeight() if available
+            public void extractContent(GuiGraphicsExtractor context, boolean hovered){
+                int x = this.getX();
+                int y = this.getY();
+                int entryWidth = this.getWidth();
+                int entryHeight = this.getHeight();
 
                 // Background fill
                 context.fill(x, y+1, x + entryWidth, y + entryHeight,0x80555555);
 
                 // Render the command-key text
-                Component text = Component.literal("Command: " + pair.command + ", Key: " + GLFW.glfwGetKeyName(pair.key, 0));
+                Component text = Component.literal("Command: " + pair.command + ", Key: " + InputConstants.Type.KEYBOARD.getOrCreate(pair.key).getDisplayName().getString());
 
                 int textX = x + 2;
                 int textY = this.getContentYMiddle() - 2;
@@ -196,19 +174,19 @@ public class ListMenu extends net.minecraft.client.gui.screens.Screen {
                 // Position and render the remove button
                 this.removeButton.setX(x + entryWidth - 70);
                 this.removeButton.setY(this.getContentYMiddle()-9);
-                this.removeButton.extractRenderState(context, i, j, f);
+                this.removeButton.extractRenderState(context);
                 this.menuButton.setX(x + entryWidth - 10);
                 this.menuButton.setY(this.getContentYMiddle()-9);
-                this.menuButton.extractRenderState(context, i, j, f);
+                this.menuButton.extractRenderState(context);
 
                 // mouse coords not passed anymore
 
 
                 // Visibility check
                 if (removeButton.getY() < entryList.getBottom() - 20 && removeButton.getY() > entryList.getY()) {
-                    removeButton.visible = true;
+                    removeButton.setVisible(true);
                 } else {
-                    removeButton.visible = false;
+                    removeButton.setVisible(false);
                 }
             }
             private void drawScrollingText(GuiGraphicsExtractor context, Component text, int x, int y, int maxWidth) {
